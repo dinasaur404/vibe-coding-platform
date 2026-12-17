@@ -9,10 +9,10 @@ export class CI extends WorkflowEntrypoint {
 		const installStart = Date.now();
 		const install = await step.runner(
 			"install",
-			{ timeout: "8 minutes" },
+			{ timeout: "8 minutes", retries: { limit: 1, delay: "5 seconds" } },
 			{
 				command: "cd repo && corepack enable && pnpm install --frozen-lockfile",
-			env: {"COREPACK_ENABLE_DOWNLOAD_PROMPT":"0"},
+				env: {"CI_REPO":"dinasaur404/vibe-coding-platform","COREPACK_ENABLE_DOWNLOAD_PROMPT":"0","npm_config_dangerously_allow_all_builds":"true","pnpm_config_dangerously_allow_all_builds":"true"},
 				inputs: [checkout],
 				outputs: { modules: "repo/node_modules" },
 				instanceSize: "standard-3",
@@ -28,7 +28,7 @@ export class CI extends WorkflowEntrypoint {
 				{ timeout: "8 minutes" },
 				{
 					command,
-				env: {"COREPACK_ENABLE_DOWNLOAD_PROMPT":"0","NEXT_TELEMETRY_DISABLED":"1"},
+					env: {"COREPACK_ENABLE_DOWNLOAD_PROMPT":"0","NEXT_TELEMETRY_DISABLED":"1"},
 					inputs: [checkout, install.outputs.modules],
 					instanceSize: "standard-3",
 					allowFailure: true,
